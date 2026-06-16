@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="kk" class="h-full bg-slate-900 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoCulture Earth: Мәдени география және мәдениетаралық сауаттылық</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Leaflet Map CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Custom styles for leaflet to match dark theme */
+        .leaflet-container {
+            background: #0f172a;
+            font-family: inherit;
+        }
+        .leaflet-popup-content-wrapper {
+            background: #1e293b;
+            color: #f1f5f9;
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+        }
+        .leaflet-popup-tip {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col font-sans overflow-hidden">
+
+    <header class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex flex-col md:flex-row justify-between items-center shrink-0 gap-4">
+        <div class="flex items-center gap-3">
+            <div class="p-2.5 bg-indigo-600 rounded-xl shadow-lg shadow-indigo-500/20 text-white">
+                <i class="fa-solid fa-earth-asia text-2xl animate-spin"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold bg-gradient-to-r from-indigo-400 via-sky-400 to-emerald-400 bg-clip-text text-transparent">GeoCulture Earth</h1>
+                <p class="text-xs text-slate-400">9-сынып • Мәдени география және мәдениетаралық сауаттылық</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4 text-sm">
+            <div class="flex items-center gap-2 bg-slate-900/80 border border-slate-700 px-3 py-1.5 rounded-lg">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-xs font-semibold text-slate-300">Белсенді зерттеуші режимде</span>
+            </div>
+            <button onclick="openHelpModal()" class="text-slate-400 hover:text-slate-100 transition-colors" title="Нұсқаулық">
+                <i class="fa-regular fa-circle-question text-xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        
+        <!-- Left Sidebar: Expedition Selector & Knowledge Base -->
+        <section class="w-full lg:w-96 bg-slate-800/50 border-r border-slate-700 flex flex-col overflow-hidden shrink-0">
+            <!-- Sidebar Navigation Tabs -->
+            <div class="flex border-b border-slate-700 bg-slate-800">
+                <button id="tab-expeditions-btn" onclick="switchSidebarTab('expeditions')" class="flex-1 py-3 text-sm font-semibold text-indigo-400 border-b-2 border-indigo-500 transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-compass"></i> Экспедициялар
+                </button>
+                <button id="tab-myroute-btn" onclick="switchSidebarTab('myroute')" class="flex-1 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-route"></i> Менің бағдарым
+                </button>
+            </div>
+
+            <!-- Tab Content: Expeditions -->
+            <div id="tab-expeditions" class="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
+                <div class="text-xs font-semibold text-slate-400 tracking-wider uppercase mb-2">Оқу бағыттарын таңдаңыз</div>
+                
+                <!-- Route 1: Silk Road -->
+                <div onclick="selectExpedition('silkroad')" id="card-silkroad" class="expedition-card p-4 rounded-xl border border-slate-700 bg-slate-800 hover:border-amber-500 cursor-pointer transition-all duration-300 group">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="px-2 py-0.5 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded text-[10px] font-semibold uppercase">Сауда & Мәдени диалог</span>
+                        <span class="text-xs text-slate-400"><i class="fa-solid fa-location-dot"></i> 4 нүкте</span>
+                    </div>
+                    <h3 class="font-bold text-slate-200 group-hover:text-white transition-colors">Ұлы Жібек жолы мұрасы</h3>
+                    <p class="text-xs text-slate-400 mt-1 line-clamp-2">Шығыс пен Батыс арасындағы мәдени, діни және технологиялық алмасулардың тарихи арнасы.</p>
+                    <div class="mt-3 flex items-center justify-between">
+                        <button onclick="event.stopPropagation(); selectExpedition('silkroad')" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-lg text-xs transition-all flex items-center gap-1.5 shadow-md shadow-amber-500/20">
+                            <i class="fa-solid fa-compass"></i> Зерттеуді бастау
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Route 2: Nomad Culture -->
+                <div onclick="selectExpedition('nomads')" id="card-nomads" class="expedition-card p-4 rounded-xl border border-slate-700 bg-slate-800 hover:border-emerald-500 cursor-pointer transition-all duration-300 group">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded text-[10px] font-semibold uppercase">Көшпенділер өркениеті</span>
+                        <span class="text-xs text-slate-400"><i class="fa-solid fa-location-dot"></i> 3 нүкте</span>
+                    </div>
+                    <h3 class="font-bold text-slate-200 group-hover:text-white transition-colors">Ұлы Дала көшпенділері</h3>
+                    <p class="text-xs text-slate-400 mt-1 line-clamp-2">Орталық Азия көшпенділерінің табиғатпен үйлесімді өмір салты, киіз үй философиясы және материалдық емес мұрасы.</p>
+                    <div class="mt-3 flex items-center justify-between">
+                        <button onclick="event.stopPropagation(); selectExpedition('nomads')" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold rounded-lg text-xs transition-all flex items-center gap-1.5 shadow-md shadow-emerald-500/20">
+                            <i class="fa-solid fa-compass"></i> Зерттеуді бастау
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Route 3: Mesoamerica -->
+                <div onclick="selectExpedition('mesoamerica')" id="card-mesoamerica" class="expedition-card p-4 rounded-xl border border-slate-700 bg-slate-800 hover:border-sky-500 cursor-pointer transition-all duration-300 group">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="px-2 py-0.5 bg-sky-500/10 border border-sky-500/20 text-sky-400 rounded text-[10px] font-semibold uppercase">Мезоамерика</span>
+                        <span class="text-xs text-slate-400"><i class="fa-solid fa-location-dot"></i> 2 нүкте</span>
+                    </div>
+                    <h3 class="font-bold text-slate-200 group-hover:text-white transition-colors">Мая мен Ацтек құпиялары</h3>
+                    <p class="text-xs text-slate-400 mt-1 line-clamp-2">Америка континентінің байырғы халықтарының сәулет өнері, астрономиялық білімдері және күнтізбелік жүйесі.</p>
+                    <div class="mt-3 flex items-center justify-between">
+                        <button onclick="event.stopPropagation(); selectExpedition('mesoamerica')" class="px-3.5 py-2 bg-sky-500 hover:bg-sky-600 text-slate-950 font-bold rounded-lg text-xs transition-all flex items-center gap-1.5 shadow-md shadow-sky-500/20">
+                            <i class="fa-solid fa-compass"></i> Зерттеуді бастау
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Route 4: West Africa -->
+                <div onclick="selectExpedition('africa')" id="card-africa" class="expedition-card p-4 rounded-xl border border-slate-700 bg-slate-800 hover:border-rose-500 cursor-pointer transition-all duration-300 group">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="px-2 py-0.5 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded text-[10px] font-semibold uppercase">Батыс Африка</span>
+                        <span class="text-xs text-slate-400"><i class="fa-solid fa-location-dot"></i> 2 нүкте</span>
+                    </div>
+                    <h3 class="font-bold text-slate-200 group-hover:text-white transition-colors">Мали империясы және Тимбукту</h3>
+                    <p class="text-xs text-slate-400 mt-1 line-clamp-2">Африкалық исламдық сәулет, тарихи қолжазбалар және дәстүрлі ауызша тарих сақтаушылар (Гриоттар) мұрасы.</p>
+                    <div class="mt-3 flex items-center justify-between">
+                        <button onclick="event.stopPropagation(); selectExpedition('africa')" class="px-3.5 py-2 bg-rose-500 hover:bg-rose-600 text-slate-950 font-bold rounded-lg text-xs transition-all flex items-center gap-1.5 shadow-md shadow-rose-500/20">
+                            <i class="fa-solid fa-compass"></i> Зерттеуді бастау
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Expedition Detail Panel -->
+                <div id="active-expedition-panel" class="hidden mt-6 bg-slate-900 border border-indigo-500/30 rounded-xl p-4 animate-fadeIn">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 id="active-route-title" class="font-bold text-indigo-300 text-sm"></h4>
+                        <button onclick="resetSelection()" class="text-xs text-slate-400 hover:text-white"><i class="fa-solid fa-rotate-left"></i> Тазалау</button>
+                    </div>
+                    <div id="route-landmarks-list" class="space-y-2">
+                        <!-- Landmarks listed dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content: My Custom Route Builder -->
+            <div id="tab-myroute" class="hidden flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
+                <div class="bg-indigo-600/10 border border-indigo-500/20 rounded-xl p-4 text-xs text-slate-300 leading-relaxed mb-4">
+                    <i class="fa-solid fa-circle-info text-indigo-400 text-sm mr-1"></i>
+                    <strong>Тапсырма:</strong> Өзіңіздің виртуалды мәдени экспедиция бағдарыңызды құрастырыңыз. Картадан нүкте тауып, немесе төмендегі форманы қолдана отырып жаңа нысан қосыңыз.
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Мәдени нысанның атауы</label>
+                        <input type="text" id="custom-name" placeholder="Мысалы: Түркістан, Қожа Ахмет Ясауи кесенесі" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Ендік (Latitude)</label>
+                            <input type="number" step="any" id="custom-lat" placeholder="43.3" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Бойлық (Longitude)</label>
+                            <input type="number" step="any" id="custom-lng" placeholder="68.2" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Мәдени ерекшелігі мен маңызы</label>
+                        <textarea id="custom-desc" rows="3" placeholder="Бұл орынның қандай мәдени мұрасы бар?" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"></textarea>
+                    </div>
+                    <button onclick="addCustomLandmark()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 px-4 rounded-lg text-xs transition-colors flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-plus-circle"></i> Нүктені бағдарға қосу
+                    </button>
+                </div>
+
+                <!-- Custom Route List -->
+                <div class="mt-6">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="font-bold text-slate-300 text-xs uppercase tracking-wider">Менің экспедиция бағдарым</h4>
+                        <button onclick="clearCustomRoute()" class="text-[10px] text-red-400 hover:text-red-300"><i class="fa-solid fa-trash-can"></i> Тазарту</button>
+                    </div>
+                    <div id="custom-route-list" class="space-y-2">
+                        <p class="text-xs text-slate-500 text-center py-4 italic">Маршрут бос. Картадан нүктелер таңдап немесе қолмен қосыңыз.</p>
+                    </div>
+                    <button id="export-btn" onclick="exportRoute()" class="w-full mt-4 bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold py-2 px-4 rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5 hidden">
+                        <i class="fa-solid fa-file-export"></i> Экспедициялық есепті экспорттау
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Center Element: Map and Visual Display -->
+        <section class="flex-1 flex flex-col relative min-h-[350px]">
+            <!-- Leaflet Interactive Map (style min-height added to prevent 0-dimension projection errors) -->
+            <div id="map" class="w-full h-full z-10" style="min-height: 350px;"></div>
+            
+            <!-- Information Overlay / Google Earth Styled Viewport Details -->
+            <div id="map-overlay" class="absolute bottom-4 left-4 right-4 z-20 bg-slate-900/95 border border-slate-700 rounded-xl p-4 shadow-2xl flex flex-col md:flex-row gap-4 backdrop-blur-md transition-all duration-500 transform translate-y-1 hidden">
+                <div class="w-full md:w-1/3 shrink-0 rounded-lg overflow-hidden h-36 md:h-auto bg-slate-800 relative">
+                    <img id="overlay-img" src="" alt="Орын бейнесі" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=600&q=80'">
+                    <span id="overlay-region" class="absolute top-2 left-2 px-2 py-0.5 bg-indigo-600 text-white rounded text-[10px] font-bold uppercase"></span>
+                </div>
+                <div class="flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start">
+                            <h2 id="overlay-title" class="text-lg font-bold text-white text-indigo-300"></h2>
+                            <button onclick="closeOverlay()" class="text-slate-400 hover:text-white transition-colors">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <p id="overlay-coords" class="text-[10px] text-sky-400 font-mono mt-0.5"></p>
+                        <p id="overlay-desc" class="text-xs text-slate-300 mt-2 leading-relaxed line-clamp-3 md:line-clamp-none"></p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap justify-between items-center gap-2">
+                        <div class="flex gap-2">
+                            <button id="add-to-custom-btn" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+                                <i class="fa-solid fa-map-pin"></i> Менің бағдарыма қосу
+                            </button>
+                            <button id="ai-explain-btn" class="px-3 py-1.5 bg-indigo-600/20 border border-indigo-500/30 hover:bg-indigo-600/30 text-indigo-300 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+                                <i class="fa-solid fa-brain"></i> AI Сауалнама
+                            </button>
+                        </div>
+                        <span class="text-[10px] text-slate-500 font-semibold uppercase"><i class="fa-solid fa-earth-europe"></i> Google Earth 3D модельдеуі</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Sidebar: Interactive Tasks, Quiz and Gemini AI Helper -->
+        <section class="w-full lg:w-96 bg-slate-800/50 border-l border-slate-700 flex flex-col overflow-hidden shrink-0">
+            <!-- Sidebar Navigation Tabs -->
+            <div class="flex border-b border-slate-700 bg-slate-800">
+                <button id="tab-ai-btn" onclick="switchRightTab('ai')" class="flex-1 py-3 text-sm font-semibold text-indigo-400 border-b-2 border-indigo-500 transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-robot"></i> AI Бағыттаушы
+                </button>
+                <button id="tab-quiz-btn" onclick="switchRightTab('quiz')" class="flex-1 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-clipboard-question"></i> Викторина
+                </button>
+            </div>
+
+            <!-- Tab Content: Gemini AI Helper -->
+            <div id="tab-ai" class="flex-1 flex flex-col overflow-hidden">
+                <div class="p-3 bg-slate-800 border-b border-slate-700 flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-sky-400 flex items-center justify-center text-white">
+                        <i class="fa-solid fa-brain text-sm"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-white">Айару — Мәдени гид</h4>
+                        <p class="text-[10px] text-emerald-400">Gemini 2.5 Flash желіде</p>
+                    </div>
+                </div>
+
+                <!-- Chat Messages Screen -->
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
+                    <div class="flex gap-2.5 max-w-[85%]">
+                        <div class="w-6 h-6 rounded-full bg-slate-700 flex items-center justify-center text-[10px] shrink-0 text-indigo-300">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div class="bg-slate-800 border border-slate-700 rounded-2xl rounded-tl-none p-3 text-xs text-slate-300 leading-relaxed">
+                            Сәлем, жас зерттеуші! Мен - мәдени география бойынша сенің жеке көмекшіңмін. 
+                            <br><br>
+                            Картадағы кез келген орынды таңдап, оның <strong>мәдени мұрасы, этникалық құрамы немесе дәстүрлері</strong> жайлы сұрай аласың. Оған қоса, төмендегі дайын сұрақтардың бірін таңдап көр!
+                        </div>
+                    </div>
+
+                    <!-- Suggestions Prompt Chips -->
+                    <div class="grid grid-cols-1 gap-2 pt-2">
+                        <button onclick="sendQuickPrompt('Мәдени география дегеніміз не және ол бізге мәдениетаралық сауаттылықты арттыруға қалай көмектеседі?')" class="text-left p-2.5 bg-slate-900/60 hover:bg-slate-900 border border-slate-700 rounded-lg text-[11px] text-indigo-300 hover:border-indigo-500 transition-all">
+                            💡 Мәдени география және сауаттылық дегеніміз не?
+                        </button>
+                        <button onclick="sendQuickPrompt('Орталық Азиядағы көшпенді халықтардың мәдениетіне географиялық орта (климат, ландшафт) қалай әсер етті?')" class="text-left p-2.5 bg-slate-900/60 hover:bg-slate-900 border border-slate-700 rounded-lg text-[11px] text-emerald-300 hover:border-emerald-500 transition-all">
+                            ⛺ Көшпенділер мәдениеті және географиялық орта
+                        </button>
+                        <button onclick="sendQuickPrompt('ЮНЕСКО-ның Дүниежүзілік мұра тізімі мәдени мұраны сақтауда қандай рөл атқарады? Мысалдар келтір.')" class="text-left p-2.5 bg-slate-900/60 hover:bg-slate-900 border border-slate-700 rounded-lg text-[11px] text-sky-300 hover:border-sky-500 transition-all">
+                            🏛️ ЮНЕСКО-ның мәдени мұраны сақтаудағы рөлі
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat Input area -->
+                <div class="p-3 bg-slate-800 border-t border-slate-700">
+                    <div class="flex gap-2">
+                        <input type="text" id="chat-input" placeholder="Айарудан мәдени география туралы сұраңыз..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500" onkeydown="if(event.key === 'Enter') sendMessage()">
+                        <button onclick="sendMessage()" class="bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg px-3.5 py-2 transition-colors flex items-center justify-center">
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content: Quiz -->
+            <div id="tab-quiz" class="hidden flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-sm font-bold text-white uppercase tracking-wider">Мәдениетаралық эмпатия тесті</h3>
+                    <span id="quiz-score" class="text-xs font-mono px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded">Ұпай: 0/4</span>
+                </div>
+
+                <!-- Quiz Container -->
+                <div id="quiz-container" class="space-y-4">
+                    <!-- Dynamic Question will render here -->
+                </div>
+
+                <div class="pt-4 border-t border-slate-700 flex justify-between items-center">
+                    <button onclick="restartQuiz()" class="text-xs text-slate-400 hover:text-white transition-colors"><i class="fa-solid fa-rotate-left"></i> Басынан бастау</button>
+                    <button id="next-quiz-btn" onclick="nextQuestion()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold transition-all hidden">Келесі сұрақ</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Global Modal Windows -->
+    <!-- Instruction / Help Modal -->
+    <div id="help-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-800 border border-slate-700 max-w-lg w-full rounded-2xl p-6 shadow-2xl relative">
+            <button onclick="closeHelpModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition-all">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-circle-question text-indigo-400"></i> Платформамен қалай жұмыс істейміз?
+            </h3>
+            <div class="text-xs text-slate-300 space-y-3 leading-relaxed">
+                <p><strong>Мәдени география</strong> — жер бетіндегі халықтардың өмірін, мәдениетін, діндері мен дәстүрлерін олардың географиялық қоныстану ортасымен байланыстыра зерттейтін қызықты ғылым саласы.</p>
+                <div class="bg-slate-900 p-3 rounded-lg border border-slate-700">
+                    <h4 class="font-bold text-indigo-300 mb-1">Негізгі функциялар:</h4>
+                    <ul class="list-disc pl-4 space-y-1 text-slate-400">
+                        <li><strong>Экспедициялар:</strong> Сол жақтағы тізімнен тарихи маршруттарды таңдап, картадағы нүктелерге "ұшып барыңыз".</li>
+                        <li><strong>AI Мәдени гид:</strong> Кез келген таңдалған орын туралы Gemini жасанды интеллект жүйесінен терең мағлұмат алыңыз.</li>
+                        <li><strong>Викторина:</strong> Эмпатия мен мәдениетаралық сауаттылық бойынша сынақтан өтіп, ұпай жинаңыз.</li>
+                    </ul>
+                </div>
+            </div>
+            <button onclick="closeHelpModal()" class="w-full mt-6 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-4 rounded-xl text-xs transition-colors">
+                Түсінікті, саяхатты бастаймын!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration (API Key is set in dynamic runtime execution environments)
+        const apiKey = ""; 
+
+        // Initial Map Setup
+        let map = null;
+        let activeMarkers = [];
+        let activePolyline = null;
+        let selectedLandmark = null;
+
+        // Custom User-Created Route Store
+        let customRoute = [];
+
+        // App States and active datasets
+        const EXPEDITION_DATA = {
+            silkroad: {
+                title: "Ұлы Жібек жолы мұрасы",
+                color: "#f59e0b",
+                landmarks: [
+                    {
+                        name: "Сиань (Шаньси, Қытай)",
+                        coords: [34.2631, 108.9487],
+                        region: "Шығыс Азия",
+                        img: "https://images.unsplash.com/photo-1547981609-4b6bfe67ca0b?auto=format&fit=crop&w=600&q=80",
+                        desc: "Ұлы Жібек жолының шығыстағы бастау нүктесі. Мұнда Хан және Тан әулеттерінің саудагерлері бас қосып, Батысқа қарай жібек, қағаз, фарфор тасымалдауды жоспарлаған. Бүгінде мұнда көптеген мәдениеттер мен діндердің тоғысқан ортасы болып табылады."
+                    },
+                    {
+                        name: "Отырар қалажұрты (Түркістан, Қазақстан)",
+                        coords: [42.8532, 68.3032],
+                        region: "Орталық Азия",
+                        img: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=600&q=80",
+                        desc: "Орта ғасырлардағы ғылым мен сауданың ірі ошағы, әйгілі Әл-Фараби кітапханасы болған тарихи қала. Отырар Ұлы Жібек жолының маңызды транзиттік торабы ретінде Көшпенділер даласы мен Отырықшы Шығысты байланыстырды."
+                    },
+                    {
+                        name: "Самарқан (Өзбекстан)",
+                        coords: [39.6542, 66.9597],
+                        region: "Орталық Азия",
+                        img: "https://images.unsplash.com/photo-1540959733332-eab4deceeaf7?auto=format&fit=crop&w=600&q=80",
+                        desc: "Әмір Темір империясының астанасы, Регистан алаңының отаны. Самарқан өзінің көгілдір күмбездерімен және мешіттерімен Орталық Азиядағы исламдық сәулет өнерінің шыңы мен Жібек жолы бойындағы түрлі ұлттардың тоғысқан жері."
+                    },
+                    {
+                        name: "Ыстанбұл (Түркия)",
+                        coords: [41.0082, 28.9784],
+                        region: "Кіші Азия / Еуропа",
+                        img: "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=600&q=80",
+                        desc: "Екі континенттің (Азия мен Еуропа) түйіскен жерінде орналасқан тарихи Константинополь. Византия мен Осман империяларының мәдени мұрасы осы жерде өте тығыз байланысқан. Жібек жолының Еуропаға ашылатын басты қақпасы."
+                    }
+                ]
+            },
+            nomads: {
+                title: "Ұлы Дала көшпенділері",
+                color: "#10b981",
+                landmarks: [
+                    {
+                        name: "Ұлытау тарихи-мәдени орталығы (Қазақстан)",
+                        coords: [48.6432, 66.9942],
+                        region: "Орталық Азия",
+                        img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80",
+                        desc: "Қазақ мемлекеттігі мен Көшпенділер мәдениетінің рухани орталығы. Ұлытау таулары — Шыңғыс ханның үлкен ұлы Жошы ханның, Алаша ханның кесенелері орналасқан қасиетті жер. Көшпенділердің ұлттық бірлігінің символы."
+                    },
+                    {
+                        name: "Алтай таулары (Моңғолия/Қазақстан шекарасы)",
+                        coords: [49.0000, 89.0000],
+                        region: "Алтай аймағы",
+                        img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80",
+                        desc: "Түркі халықтарының атажұрты. Саятшылық (бүркітпен аң аулау) дәстүрі мен көшпелі мал шаруашылығын әлі күнге дейін ежелгі қалпында сақтап қалған бірегей мәдени эко-аймақ."
+                    },
+                    {
+                        name: "Алматы облысы, Таңбалы тас (Қазақстан)",
+                        coords: [43.7997, 75.9525],
+                        region: "Жетісу",
+                        img: "https://images.unsplash.com/photo-1504198453319-5ce911bafcde?auto=format&fit=crop&w=600&q=80",
+                        desc: "ЮНЕСКО-ның Дүниежүзілік мұрасына кіретін тасқа салынған суреттер (петроглифтер). Көне дәуірдегі сақ, үйсін тайпаларының дүниетанымы, күн басты құдайлар бейнесі және далалық аң стилі өнерінің жарқын үлгісі."
+                    }
+                ]
+            },
+            mesoamerica: {
+                title: "Мая мен Ацтек құпиялары",
+                color: "#0ea5e9",
+                landmarks: [
+                    {
+                        name: "Чичен-Ица (Юкатан, Мексика)",
+                        coords: [20.6843, -88.5678],
+                        region: "Мезоамерика",
+                        img: "https://images.unsplash.com/photo-1518638150341-db706e86654e?auto=format&fit=crop&w=600&q=80",
+                        desc: "Мая өркениетінің ең танымал қала-мемлекеті және Эль-Кастильо пирамидасының отаны. Бұл пирамида өзінің ерекше астрономиялық дәлдігімен белгілі: күн мен түн теңелген күндері жарық пен көлеңкенің түсуі арқылы құбыжық жыланның төмен сырғып бара жатқан бейнесі жасалады."
+                    },
+                    {
+                        name: "Теотиуакан (Мехико маңы, Мексика)",
+                        coords: [19.6925, -98.8438],
+                        region: "Мезоамерика",
+                        img: "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=600&q=80",
+                        desc: "«Құдайлар мекені» деп аталатын, Ацтектерге дейінгі өркениеттер құрған алып ежелгі мегаполис. Күн мен Айдың алып пирамидалары және мәдени ғұрыптық «Өлілер жолы» арқылы танымал."
+                    }
+                ]
+            },
+            africa: {
+                title: "Мали империясы және Тимбукту",
+                color: "#f43f5e",
+                landmarks: [
+                    {
+                        name: "Тимбукту (Мали)",
+                        coords: [16.7666, -3.0026],
+                        region: "Батыс Африка / Сахара",
+                        img: "https://images.unsplash.com/photo-1547127796-06bb04e4b315?auto=format&fit=crop&w=600&q=80",
+                        desc: "Манса Муса дәуіріндегі алтын саудасы мен ортағасырлық ислам ілімінің басты орталығы. Мұнда балшық пен ағаштан салынған әйгілі Джингеребер мешіті және баға жетпес көне қолжазбалар қоры сақталған Санкоре университеті бар."
+                    },
+                    {
+                        name: "Дженне мешіті (Дженне, Мали)",
+                        coords: [13.9114, -4.5511],
+                        region: "Батыс Африка",
+                        img: "https://images.unsplash.com/photo-1501535033-a593e6afb945?auto=format&fit=crop&w=600&q=80",
+                        desc: "Әлемдегі ең үлкен толық балшықтан салынған сәулеттік ғимарат. Жыл сайын жергілікті қауымдастық бірігіп, мешіттің қабырғаларын жаңа балшықпен сылап, фестиваль өткізеді, бұл әлеуметтік бірліктің бірегей үлгісі."
+                    }
+                ]
+            }
+        };
+
+        const QUIZ_QUESTIONS = [
+            {
+                question: "1. Егер сіз Батыс Африкадағы Дженне мешітіне саяхаттап барсаңыз, ондағы халықтың жыл сайын мешітті бірігіп балшықпен сылайтынын көресіз. Мұның басты мәдени-әлеуметтік мәні неде?",
+                options: [
+                    "А) Бұл тек техникалық жөндеу жұмысы, мәдени құндылығы жоқ.",
+                    "Ә) Бұл қауымдастықты біріктіретін, ұрпақтар байланысын және ұжымдық жауапкершілікті күшейтетін маңызды мәдени фестиваль.",
+                    "Б) Олар туристерді қызықтыру үшін ғана осылай істейді.",
+                    "В) Мешіт құрылысының нашар салынғанының белгісі."
+                ],
+                correct: 1,
+                explanation: "Дұрыс жауап: Ә. Бұл дәстүр ұрпақтар сабақтастығын, көршілік бірлікті және мәдени мұраны бірге сақтау рухын нығайтады."
+            },
+            {
+                question: "2. Көшпенділер киіз үйінің шаңырағы қазақ мәдениетінде тек жарық түсетін терезе ғана емес, ол тағы нені бейнелейді?",
+                options: [
+                    "А) Сәндік элемент қана.",
+                    "Ә) Баспананың желге төзімділігін арттыратын қондырғы.",
+                    "Б) Күннің, шаңырақтың бірлігінің, отбасылық жалғастық пен мемлекеттік елтаңбаның рухани символы.",
+                    "В) Көршілермен байланысу құралы."
+                ],
+                correct: 2,
+                explanation: "Дұрыс жауап: Б. Шаңырақ — қазақ дүниетанымында үйдің де, Отанның да, әулеттің де басты рухани киесі саналады."
+            },
+            {
+                question: "3. Мая өркениетіндегі Эль-Кастильо пирамидасындағы күн мен түннің теңелу күнінде пайда болатын 'жылан бейнесі' қандай географиялық білімдердің деңгейін көрсетеді?",
+                options: [
+                    "А) Кездейсоқ салынған сәулет қателігі.",
+                    "Ә) Ежелгі халықтардың астрономия, география және математика ғылымдарының өте жоғары дамығанының белгісі.",
+                    "Б) Тек қана құрылыс материалдарының сапасын көрсетеді.",
+                    "В) Олардың климаттың өзгеруін болжау үшін пайдаланған құралы."
+                ],
+                correct: 1,
+                explanation: "Дұрыс жауап: Ә. Пирамида күн сәулесінің бұрышына байланысты дәл есептеліп салынған, бұл олардың математикалық және географиялық білімін айқындайды."
+            },
+            {
+                question: "4. Мәдениетаралық сауаттылық география пәнінде не үшін маңызды?",
+                options: [
+                    "А) Тек қана басқа елдердің карталарын дұрыс сызу үшін.",
+                    "Ә) Басқа халықтардың мәдениетін, сенімін және өмір сүру салтын құрметтеу, эмпатия таныту және жаһандық бейбітшілікті нығайту үшін.",
+                    "Б) Қай елде қандай табиғи ресурс көп екенін білу үшін.",
+                    "В) Өз мәдениетіміздің басқа мәдениеттерден жоғары екенін дәлелдеу үшін."
+                ],
+                correct: 1,
+                explanation: "Дұрыс жауап: Ә. Мәдениетаралық сауаттылық — жаһандық әлемде әртүрлі халықтарды түсініп, олардың құндылықтарына құрметпен қарауға мүмкіндік береді."
+            }
+        ];
+
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+
+        window.onload = function() {
+            initMap();
+            loadDefaultExploration();
+            renderQuiz();
+        };
+
+        function initMap() {
+            try {
+                const mapEl = document.getElementById('map');
+                if (!mapEl) return;
+                
+                // Leaflet-тің 0 пиксель өлшемде жұмыс істеуіне жол бермеу үшін стильді бекіту
+                mapEl.style.minHeight = "350px";
+
+                // Картаны Қазақстан мен Жібек жолы бағыттарына бағыттап ашу
+                map = L.map('map', {
+                    zoomControl: true,
+                    attributionControl: false
+                }).setView([40.0, 70.0], 3);
+
+                // Сапалы қараңғы/саяхаттық стильдегі негізгі карта қабаты
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                    maxZoom: 18,
+                    attribution: '© OpenStreetMap, © CartoDB'
+                }).addTo(map);
+
+                // Карта контейнерінің өлшемі өзгергенде Leaflet-ті автоматты жаңарту
+                if (window.ResizeObserver) {
+                    const observer = new ResizeObserver(() => {
+                        if (map) {
+                            try { map.invalidateSize(); } catch(e) {}
+                        }
+                    });
+                    observer.observe(mapEl);
+                }
+
+                // Картаны басқанда координатты формаға жазу
+                map.on('click', function(e) {
+                    if (e && e.latlng && !isNaN(e.latlng.lat) && !isNaN(e.latlng.lng)) {
+                        document.getElementById('custom-lat').value = e.latlng.lat.toFixed(4);
+                        document.getElementById('custom-lng').value = e.latlng.lng.toFixed(4);
+                        
+                        const tempMarker = L.marker(e.latlng).addTo(map)
+                            .bindPopup("<span class='text-xs text-slate-300 font-semibold'>Таңдалған координат. Форма арқылы мәліметін толтырып, бағдарыңызға қосыңыз.</span>")
+                            .openPopup();
+                        
+                        setTimeout(() => {
+                            if (map && tempMarker) {
+                                try { map.removeLayer(tempMarker); } catch(err) {}
+                            }
+                        }, 8000);
+                    }
+                });
+            } catch (error) {
+                console.error("Map initialization failed:", error);
+                showToast("Интерактивті карта жүктелмеді. Скрипт жұмысы жалғасуда.", "warning");
+                
+                document.getElementById('map').innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full p-6 text-center bg-slate-950 border border-slate-800 rounded-xl">
+                        <i class="fa-solid fa-earth-asia text-5xl text-indigo-500 mb-4 animate-pulse"></i>
+                        <p class="text-sm text-slate-300 font-bold">Карта жүйесі оффлайн немесе шектеулі режимде</p>
+                        <p class="text-xs text-slate-500 max-w-sm mt-2">Бірақ сіз сол жақтағы бағдарларды зерттеп, оң жақтағы AI Көмекшімен және викторинамен толықтай жұмыс істей аласыз!</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Switch Left Sidebar Tab
+        function switchSidebarTab(tabName) {
+            document.getElementById('tab-expeditions').classList.add('hidden');
+            document.getElementById('tab-myroute').classList.add('hidden');
+            document.getElementById('tab-expeditions-btn').className = "flex-1 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition-all flex items-center justify-center gap-2";
+            document.getElementById('tab-myroute-btn').className = "flex-1 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition-all flex items-center justify-center gap-2";
+
+            if (tabName === 'expeditions') {
+                document.getElementById('tab-expeditions').classList.remove('hidden');
+                document.getElementById('tab-expeditions-btn').className = "flex-1 py-3 text-sm font-semibold text-indigo-400 border-b-2 border-indigo-500 transition-all flex items-center justify-center gap-2";
+            } else {
+                document.getElementById('tab-myroute').classList.remove('hidden');
+                document.getElementById('tab-myroute-btn').className = "flex-1 py-3 text-sm font-semibold text-indigo-400 border-b-2 border-indigo-500 transition-all flex items-center justify-center gap-2";
+            }
+        }
+
+        // Switch Right Tab
+        function switchRightTab(tabName) {
+            document.getElementById('tab-ai').classList.add('hidden');
+            document.getElementById('tab-quiz').classList.add('hidden');
+            document.getElementById('tab-ai-btn').className = "flex-1 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition-all flex items-center justify-center gap-2";
+            document.getElementById('tab-quiz-btn').className = "flex-1 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition-all flex items-center justify-center gap-2";
+
+            if (tabName === 'ai') {
+                document.getElementById('tab-ai').classList.remove('hidden');
+                document.getElementById('tab-ai-btn').className = "flex-1 py-3 text-sm font-semibold text-indigo-400 border-b-2 border-indigo-500 transition-all flex items-center justify-center gap-2";
+            } else {
+                document.getElementById('tab-quiz').classList.remove('hidden');
+                document.getElementById('tab-quiz-btn').className = "flex-1 py-3 text-sm font-semibold text-indigo-400 border-b-2 border-indigo-500 transition-all flex items-center justify-center gap-2";
+            }
+        }
+
+        // Load Default view showing the primary Silkroad Expedition
+        function loadDefaultExploration() {
+            setTimeout(() => {
+                selectExpedition('silkroad');
+            }, 500);
+        }
+
+        // Handle Selecting a Specific Cultural Expedition Track
+        function selectExpedition(routeKey) {
+            try {
+                const route = EXPEDITION_DATA[routeKey];
+                if (!route) return;
+
+                // Highlight chosen card visually with robust static class names
+                document.querySelectorAll('.expedition-card').forEach(card => {
+                    card.classList.remove(
+                        'border-amber-500', 'border-emerald-500', 'border-sky-500', 'border-rose-500',
+                        'bg-slate-700/40', 'ring-2', 'ring-indigo-500/20'
+                    );
+                    card.classList.add('border-slate-700', 'bg-slate-800');
+                });
+
+                const activeCard = document.getElementById(`card-${routeKey}`);
+                if (activeCard) {
+                    activeCard.classList.remove('border-slate-700', 'bg-slate-800');
+                    const styleMap = {
+                        silkroad: 'border-amber-500 bg-slate-700/40 ring-2 ring-amber-500/20',
+                        nomads: 'border-emerald-500 bg-slate-700/40 ring-2 ring-emerald-500/20',
+                        mesoamerica: 'border-sky-500 bg-slate-700/40 ring-2 ring-sky-500/20',
+                        africa: 'border-rose-500 bg-slate-700/40 ring-2 ring-rose-500/20'
+                    };
+                    activeCard.className += ` ${styleMap[routeKey] || 'border-indigo-500'}`;
+                }
+
+                // Set up Panel Details
+                document.getElementById('active-expedition-panel').classList.remove('hidden');
+                document.getElementById('active-route-title').innerText = route.title;
+                
+                const listContainer = document.getElementById('route-landmarks-list');
+                listContainer.innerHTML = '';
+
+                let points = [];
+
+                route.landmarks.forEach((landmark) => {
+                    if (landmark && Array.isArray(landmark.coords) && landmark.coords.length >= 2) {
+                        const lat = parseFloat(landmark.coords[0]);
+                        const lng = parseFloat(landmark.coords[1]);
+                        if (!isNaN(lat) && !isNaN(lng)) {
+                            points.push(L.latLng(lat, lng));
+                        }
+                    }
+
+                    // Add to list UI
+                    const item = document.createElement('div');
+                    item.className = "p-2.5 bg-slate-800 hover:bg-slate-750 border border-slate-700 rounded-lg flex justify-between items-center cursor-pointer transition-all";
+                    item.onclick = (e) => {
+                        e.stopPropagation();
+                        focusLandmark(landmark);
+                    };
+                    item.innerHTML = `
+                        <div>
+                            <h5 class="text-xs font-bold text-slate-200">${landmark.name}</h5>
+                            <p class="text-[10px] text-slate-400">${landmark.region}</p>
+                        </div>
+                        <i class="fa-solid fa-arrow-pointer text-indigo-400 text-[10px]"></i>
+                    `;
+                    listContainer.appendChild(item);
+                });
+
+                // Map Operations with robust try-catch block and valid LatLng objects
+                try {
+                    clearMapGraphics();
+                    if (map && points.length > 0) {
+                        map.invalidateSize();
+                        points.forEach((latlng, idx) => {
+                            const landmark = route.landmarks[idx];
+                            const customIcon = L.divIcon({
+                                html: `<div style="background-color: ${route.color}; border: 2px solid #ffffff; width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 10px rgba(0,0,0,0.5);"></div>`,
+                                className: 'dummy-class', 
+                                iconSize: [14, 14],
+                                iconAnchor: [7, 7]
+                            });
+
+                            const marker = L.marker(latlng, { icon: customIcon }).addTo(map);
+                            marker.bindPopup(`<strong class="text-xs text-white">${landmark.name}</strong><br><span class="text-[11px] text-slate-300">Бағыт: ${route.title}</span>`);
+                            
+                            marker.on('click', () => {
+                                focusLandmark(landmark);
+                            });
+
+                            activeMarkers.push(marker);
+                        });
+
+                        // Draw connections between landmarks (representing the route)
+                        if (points.length > 1) {
+                            activePolyline = L.polyline(points, {
+                                color: route.color,
+                                weight: 3,
+                                opacity: 0.7,
+                                dashArray: '5, 10'
+                            }).addTo(map);
+
+                            const bounds = activePolyline.getBounds();
+                            if (bounds.isValid()) {
+                                setTimeout(() => {
+                                    try {
+                                        map.invalidateSize();
+                                        map.fitBounds(bounds, { padding: [50, 50] });
+                                    } catch (fitErr) {
+                                        console.warn("fitBounds failed:", fitErr);
+                                        map.setView(points[0], 4);
+                                    }
+                                }, 150);
+                            }
+                        } else if (points.length === 1) {
+                            map.setView(points[0], 5);
+                        }
+                    }
+                } catch (mapErr) {
+                    console.warn("Leaflet graphics load bypassed or caught:", mapErr);
+                }
+
+                // Automatically trigger and focus on the first landmark of the path
+                if (route.landmarks.length > 0) {
+                    focusLandmark(route.landmarks[0]);
+                }
+
+                showToast(`"${route.title}" зерттеуі жүктелді!`, "success");
+
+            } catch (err) {
+                console.error("selectExpedition error:", err);
+            }
+        }
+
+        // Focus and pan to a chosen landmark
+        function focusLandmark(landmark) {
+            if (!landmark || !Array.isArray(landmark.coords) || landmark.coords.length < 2) return;
+            const lat = parseFloat(landmark.coords[0]);
+            const lng = parseFloat(landmark.coords[1]);
+            
+            if (isNaN(lat) || isNaN(lng)) {
+                console.error("Invalid focus landmarks coords:", landmark.coords);
+                return;
+            }
+
+            selectedLandmark = landmark;
+            const targetLatLng = L.latLng(lat, lng);
+            
+            // Fly to the coordinates in Earth style if map is active
+            if (map) {
+                try {
+                    map.invalidateSize();
+                    map.flyTo(targetLatLng, 6, {
+                        animate: true,
+                        duration: 1.5
+                    });
+                } catch (e) {
+                    console.warn("Leaflet flyTo bypassed:", e);
+                }
+            }
+
+            // Show Information Overlay below
+            const overlay = document.getElementById('map-overlay');
+            if (overlay) {
+                overlay.classList.remove('hidden', 'translate-y-1');
+                overlay.classList.add('translate-y-0');
+                
+                document.getElementById('overlay-img').src = landmark.img;
+                document.getElementById('overlay-title').innerText = landmark.name;
+                document.getElementById('overlay-region').innerText = landmark.region;
+                document.getElementById('overlay-coords').innerText = `Координаттары: ${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E`;
+                document.getElementById('overlay-desc').innerText = landmark.desc;
+
+                // Configure dynamic buttons
+                document.getElementById('add-to-custom-btn').onclick = () => {
+                    addToMyRoute(landmark);
+                };
+
+                document.getElementById('ai-explain-btn').onclick = () => {
+                    switchRightTab('ai');
+                    sendQuickPrompt(`${landmark.name} тарихи-мәдени орнының маңызы, географиясы және оның жаһандық мәдениетаралық диалогтағы рөлі қандай?`);
+                };
+            }
+        }
+
+        function clearMapGraphics() {
+            if (!map) return;
+            activeMarkers.forEach(m => {
+                try { map.removeLayer(m); } catch(e) {}
+            });
+            activeMarkers = [];
+            if (activePolyline) {
+                try { map.removeLayer(activePolyline); } catch(e) {}
+                activePolyline = null;
+            }
+        }
+
+        function resetSelection() {
+            clearMapGraphics();
+            document.getElementById('active-expedition-panel').classList.add('hidden');
+            document.getElementById('map-overlay').classList.add('hidden');
+            document.querySelectorAll('.expedition-card').forEach(card => {
+                card.classList.remove(
+                    'border-amber-500', 'border-emerald-500', 'border-sky-500', 'border-rose-500',
+                    'bg-slate-700/40', 'ring-2', 'ring-indigo-500/20'
+                );
+                card.classList.add('border-slate-700', 'bg-slate-800');
+            });
+            if (map) {
+                try {
+                    map.setView([40.0, 70.0], 3);
+                } catch(e) {}
+            }
+        }
+
+        function closeOverlay() {
+            document.getElementById('map-overlay').classList.add('hidden');
+        }
+
+        // --- Custom Route Builder Functions ---
+        function addToMyRoute(landmark) {
+            if (!landmark) return;
+            // Check if already exists in user custom route
+            if (customRoute.some(item => item.name === landmark.name)) {
+                showToast("Бұл нысан сіздің бағдарыңызда бар!", "warning");
+                return;
+            }
+
+            customRoute.push({
+                name: landmark.name,
+                coords: landmark.coords,
+                desc: landmark.desc || "Мәдени географиялық сипаттамасы",
+                region: landmark.region || "Аймақ"
+            });
+
+            updateCustomRouteUI();
+            showToast("Бағдарға сәтті қосылды!", "success");
+        }
+
+        function addCustomLandmark() {
+            const name = document.getElementById('custom-name').value.trim();
+            const lat = parseFloat(document.getElementById('custom-lat').value);
+            const lng = parseFloat(document.getElementById('custom-lng').value);
+            const desc = document.getElementById('custom-desc').value.trim();
+
+            if (!name || isNaN(lat) || isNaN(lng) || !desc) {
+                showToast("Барлық өрістерді дұрыс толтырыңыз!", "error");
+                return;
+            }
+
+            const customPoint = {
+                name: name,
+                coords: [lat, lng],
+                desc: desc,
+                region: "Менің нүктем"
+            };
+
+            customRoute.push(customPoint);
+            updateCustomRouteUI();
+
+            // Clear inputs
+            document.getElementById('custom-name').value = '';
+            document.getElementById('custom-lat').value = '';
+            document.getElementById('custom-lng').value = '';
+            document.getElementById('custom-desc').value = '';
+
+            // Add new marker to map immediately if map is active
+            if (map) {
+                try {
+                    const customMarkerIcon = L.divIcon({
+                        html: `<div style="background-color: #8b5cf6; border: 2px solid #ffffff; width: 14px; height: 14px; border-radius: 50%;"></div>`,
+                        className: 'custom-user-marker',
+                        iconSize: [14, 14]
+                    });
+                    
+                    const marker = L.marker(L.latLng(lat, lng), { icon: customMarkerIcon }).addTo(map)
+                        .bindPopup(`<strong class="text-xs text-white">${name}</strong><br><span class="text-xs text-slate-300">Жеке маршрут нүктесі</span>`)
+                        .openPopup();
+                    
+                    activeMarkers.push(marker);
+                    map.flyTo(L.latLng(lat, lng), 5);
+                } catch(e) {}
+            }
+
+            showToast("Жаңа нүкте сәтті қосылды!", "success");
+        }
+
+        function updateCustomRouteUI() {
+            const container = document.getElementById('custom-route-list');
+            if (customRoute.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-4 italic">Маршрут бос. Картадан нүктелер таңдап немесе қолмен қосыңыз.</p>`;
+                document.getElementById('export-btn').classList.add('hidden');
+                return;
+            }
+
+            container.innerHTML = '';
+            customRoute.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = "p-3 bg-slate-900 border border-slate-800 rounded-lg flex items-start justify-between gap-2 text-xs";
+                row.innerHTML = `
+                    <div class="flex-1">
+                        <div class="font-bold text-slate-200">${item.name}</div>
+                        <div class="text-[10px] text-indigo-400 font-mono mt-0.5">[${item.coords[0].toFixed(2)}, ${item.coords[1].toFixed(2)}]</div>
+                        <p class="text-slate-400 text-[11px] mt-1 line-clamp-2">${item.desc}</p>
+                    </div>
+                    <button onclick="removeCustomPoint(${index})" class="text-slate-500 hover:text-red-400 transition-colors p-1">
+                        <i class="fa-solid fa-circle-minus"></i>
+                    </button>
+                `;
+                container.appendChild(row);
+            });
+
+            document.getElementById('export-btn').classList.remove('hidden');
+        }
+
+        function removeCustomPoint(index) {
+            customRoute.splice(index, 1);
+            updateCustomRouteUI();
+            showToast("Нүкте жойылды", "info");
+        }
+
+        function clearCustomRoute() {
+            customRoute = [];
+            updateCustomRouteUI();
+            showToast("Бағдар тазартылды", "info");
+        }
+
+        // Export route as Text file (simulating report export)
+        function exportRoute() {
+            if (customRoute.length === 0) return;
+
+            let fileContent = `========================================================\n`;
+            fileContent += `МӘДЕНИ ГЕОГРАФИЯ БОЙЫНША ЗЕРТТЕУШІНІҢ ЖЕКЕ ПАСПОРТЫ\n`;
+            fileContent += `Сынып: 9 | Оқу бағыты: Мәдениетаралық сауаттылық\n`;
+            fileContent += `Жасалған уақыты: ${new Date().toLocaleDateString()}\n`;
+            fileContent += `========================================================\n\n`;
+
+            customRoute.forEach((item, i) => {
+                fileContent += `${i + 1}. Нысан: ${item.name}\n`;
+                fileContent += `   Координаттары: ${item.coords[0]}° N, ${item.coords[1]}° E\n`;
+                fileContent += `   Сипаттамасы мен Мәдени маңызы:\n   ${item.desc}\n`;
+                fileContent += `--------------------------------------------------------\n`;
+            });
+
+            const blob = new Blob([fileContent], { type: "text/plain;charset=utf-8" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `GeoCulture_Expedition_Report.txt`;
+            link.click();
+            showToast("Зерттеу бағдары жүктелді!", "success");
+        }
+
+
+        // --- Gemini AI Integration with Exponential Backoff ---
+        async function fetchGeminiResponse(userPrompt) {
+            appendMessage("ai", `<i>Ойланып жатырмын... Бірнеше секунд күте тұрыңыз...</i>`, true);
+
+            const systemPrompt = `Сіз география пәнінің мұғалімі және мәдени география бойынша сарапшысыз. 9-сынып оқушыларына мәдениеттерді түсінуге, мәдениетаралық сауаттылықты арттыруға және Google Earth арқылы саяхаттауға көмектесесіз. Жауаптарыңызды қызықты, ынталандыратын және ғылыми тұрғыдан нақты етіп, қазақ тілінде беріңіз. Барынша қысқа әрі тұжірымды (2-3 абзацтан аспайтындай) жауап беріңіз.`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            let retries = 5;
+            let delay = 1000;
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    
+                    removeLoadingMessage();
+                    
+                    if (text) {
+                        appendMessage("ai", formatTextToHTML(text));
+                    } else {
+                        appendMessage("ai", "Кешіріңіз, жауап алу кезінде қате орын алды. Сәлден соң қайталап көріңіз.");
+                    }
+                    return;
+                } catch (error) {
+                    if (i === retries - 1) {
+                        removeLoadingMessage();
+                        appendMessage("ai", "Байланыс орнату мүмкін болмады. Интернет желісін немесе API кілтін тексеріңіз.");
+                        showToast("Жүйеге қосылу сәтсіз аяқталды.", "error");
+                        return;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        function formatTextToHTML(text) {
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const query = input.value.trim();
+            if (!query) return;
+
+            appendMessage("user", query);
+            input.value = '';
+
+            fetchGeminiResponse(query);
+        }
+
+        function sendQuickPrompt(promptText) {
+            appendMessage("user", promptText);
+            fetchGeminiResponse(promptText);
+        }
+
+        function appendMessage(sender, text, isLoading = false) {
+            const container = document.getElementById('chat-messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `flex gap-2.5 max-w-[85%] ${sender === 'user' ? 'ml-auto justify-end' : ''}`;
+            
+            if (isLoading) {
+                msgDiv.id = "temp-loading-msg";
+            }
+
+            const avatarHtml = sender === 'user' ? '' : `
+                <div class="w-6 h-6 rounded-full bg-slate-700 flex items-center justify-center text-[10px] shrink-0 text-indigo-300">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+            `;
+
+            msgDiv.innerHTML = `
+                ${avatarHtml}
+                <div class="${sender === 'user' ? 'bg-indigo-600 text-white rounded-br-none' : 'bg-slate-800 border border-slate-700 text-slate-300 rounded-tl-none'} rounded-2xl p-3 text-xs leading-relaxed shadow-lg">
+                    ${text}
+                </div>
+            `;
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function removeLoadingMessage() {
+            const temp = document.getElementById('temp-loading-msg');
+            if (temp) temp.remove();
+        }
+
+
+        // --- Quiz System ---
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            const current = QUIZ_QUESTIONS[currentQuizIndex];
+            
+            container.innerHTML = `
+                <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 space-y-3">
+                    <p class="text-xs font-bold text-slate-200 leading-relaxed">${current.question}</p>
+                    <div class="space-y-2 mt-2">
+                        ${current.options.map((opt, idx) => `
+                            <button onclick="checkAnswer(${idx})" class="quiz-option-btn w-full text-left p-3 bg-slate-900 border border-slate-700 hover:border-indigo-500 rounded-lg text-xs text-slate-300 transition-all">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="quiz-feedback" class="hidden p-3 rounded-lg text-xs font-medium leading-relaxed mt-3"></div>
+                </div>
+            `;
+            document.getElementById('next-quiz-btn').classList.add('hidden');
+        }
+
+        function checkAnswer(selectedIndex) {
+            const current = QUIZ_QUESTIONS[currentQuizIndex];
+            const feedback = document.getElementById('quiz-feedback');
+            
+            document.querySelectorAll('.quiz-option-btn').forEach(btn => btn.disabled = true);
+
+            feedback.classList.remove('hidden', 'bg-emerald-500/10', 'border-emerald-500/20', 'text-emerald-400', 'bg-red-500/10', 'border-red-500/20', 'text-red-400');
+
+            if (selectedIndex === current.correct) {
+                feedback.className = "p-3 rounded-lg text-xs font-medium leading-relaxed mt-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400";
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> ${current.explanation}`;
+                quizScore++;
+                document.getElementById('quiz-score').innerText = `Ұпай: ${quizScore}/4`;
+                showToast("Дұрыс жауап!", "success");
+            } else {
+                feedback.className = "p-3 rounded-lg text-xs font-medium leading-relaxed mt-3 bg-red-500/10 border border-red-500/20 text-red-400";
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Қате. ${current.explanation}`;
+                showToast("Қате жауап, талдауды оқыңыз", "error");
+            }
+
+            document.getElementById('next-quiz-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (currentQuizIndex < QUIZ_QUESTIONS.length - 1) {
+                currentQuizIndex++;
+                renderQuiz();
+            } else {
+                const container = document.getElementById('quiz-container');
+                container.innerHTML = `
+                    <div class="bg-indigo-600/10 border border-indigo-500/20 rounded-xl p-5 text-center space-y-3">
+                        <i class="fa-solid fa-award text-4xl text-amber-400 animate-bounce"></i>
+                        <h4 class="font-bold text-white text-sm">Викторина аяқталды!</h4>
+                        <p class="text-xs text-slate-300">Сіздің мәдениетаралық сауаттылық ұпайыңыз: <strong class="text-emerald-400">${quizScore} / ${QUIZ_QUESTIONS.length}</strong></p>
+                        <p class="text-[11px] text-slate-400">Бұл өте жақсы нәтиже! Мәдени әралуандықты тану — жаһандық азаматтыққа жасалған алғашқы қадам.</p>
+                    </div>
+                `;
+                document.getElementById('next-quiz-btn').classList.add('hidden');
+            }
+        }
+
+        function restartQuiz() {
+            currentQuizIndex = 0;
+            quizScore = 0;
+            document.getElementById('quiz-score').innerText = `Ұпай: 0/4`;
+            renderQuiz();
+            showToast("Викторина қайта басталды", "info");
+        }
+
+
+        // --- UI Modal / Toast Helpers ---
+        function openHelpModal() {
+            document.getElementById('help-modal').classList.remove('hidden');
+        }
+
+        function closeHelpModal() {
+            document.getElementById('help-modal').classList.add('hidden');
+        }
+
+        function showToast(message, type = "info") {
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl border text-xs font-semibold shadow-2xl flex items-center gap-2 transform transition-all duration-300 translate-y-4 opacity-0`;
+            
+            let colorClasses = "bg-slate-800 border-slate-700 text-slate-100";
+            let icon = "fa-circle-info";
+
+            if (type === "success") {
+                colorClasses = "bg-emerald-500/10 border-emerald-500/20 text-emerald-400";
+                icon = "fa-circle-check";
+            } else if (type === "error") {
+                colorClasses = "bg-red-500/10 border-red-500/20 text-red-400";
+                icon = "fa-circle-xmark";
+            } else if (type === "warning") {
+                colorClasses = "bg-amber-500/10 border-amber-500/20 text-amber-400";
+                icon = "fa-triangle-exclamation";
+            }
+
+            toast.className += ` ${colorClasses}`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
